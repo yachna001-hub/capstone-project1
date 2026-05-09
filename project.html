@@ -1,0 +1,231 @@
+<!-- Save as index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Healthcare Appointment System</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#f4f7fb;
+    }
+
+    header{
+      background:#0077b6;
+      color:white;
+      padding:20px;
+      text-align:center;
+    }
+
+    .container{
+      width:90%;
+      max-width:1100px;
+      margin:30px auto;
+    }
+
+    .card{
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom:20px;
+    }
+
+    h2{
+      margin-bottom:15px;
+      color:#0077b6;
+    }
+
+    form{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:15px;
+    }
+
+    input, select, button{
+      padding:12px;
+      border:1px solid #ccc;
+      border-radius:5px;
+      font-size:16px;
+    }
+
+    button{
+      background:#0077b6;
+      color:white;
+      border:none;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      background:#023e8a;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:15px;
+    }
+
+    table th, table td{
+      padding:12px;
+      border:1px solid #ddd;
+      text-align:center;
+    }
+
+    table th{
+      background:#0077b6;
+      color:white;
+    }
+
+    .delete-btn{
+      background:red;
+      padding:8px 12px;
+    }
+
+    .delete-btn:hover{
+      background:darkred;
+    }
+
+    @media(max-width:768px){
+      form{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏥 Healthcare Doctor Appointment System</h1>
+</header>
+
+<div class="container">
+
+  <!-- Appointment Form -->
+  <div class="card">
+    <h2>Book Appointment</h2>
+
+    <form id="appointmentForm">
+      <input type="text" id="patientName" placeholder="Patient Name" required>
+
+      <input type="number" id="patientAge" placeholder="Age" required>
+
+      <select id="doctorName" required>
+        <option value="">Select Doctor</option>
+        <option>Dr. Sharma - Cardiologist</option>
+        <option>Dr. Mehta - Dentist</option>
+        <option>Dr. Verma - Neurologist</option>
+        <option>Dr. Khan - Orthopedic</option>
+      </select>
+
+      <input type="date" id="appointmentDate" required>
+
+      <input type="time" id="appointmentTime" required>
+
+      <button type="submit">Book Appointment</button>
+    </form>
+  </div>
+
+  <!-- Appointment List -->
+  <div class="card">
+    <h2>Appointments</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Age</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="appointmentTable">
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  const form = document.getElementById("appointmentForm");
+  const table = document.getElementById("appointmentTable");
+
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+  // Display appointments on page load
+  displayAppointments();
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const patientName = document.getElementById("patientName").value;
+    const patientAge = document.getElementById("patientAge").value;
+    const doctorName = document.getElementById("doctorName").value;
+    const appointmentDate = document.getElementById("appointmentDate").value;
+    const appointmentTime = document.getElementById("appointmentTime").value;
+
+    const appointment = {
+      patientName,
+      patientAge,
+      doctorName,
+      appointmentDate,
+      appointmentTime
+    };
+
+    appointments.push(appointment);
+
+    localStorage.setItem("appointments", JSON.stringify(appointments));
+
+    displayAppointments();
+
+    form.reset();
+
+    alert("Appointment Booked Successfully!");
+  });
+
+  function displayAppointments(){
+    table.innerHTML = "";
+
+    appointments.forEach((appointment, index) => {
+      const row = `
+        <tr>
+          <td>${appointment.patientName}</td>
+          <td>${appointment.patientAge}</td>
+          <td>${appointment.doctorName}</td>
+          <td>${appointment.appointmentDate}</td>
+          <td>${appointment.appointmentTime}</td>
+          <td>
+            <button class="delete-btn" onclick="deleteAppointment(${index})">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `;
+
+      table.innerHTML += row;
+    });
+  }
+
+  function deleteAppointment(index){
+    appointments.splice(index, 1);
+
+    localStorage.setItem("appointments", JSON.stringify(appointments));
+
+    displayAppointments();
+  }
+</script>
+
+</body>
+</html>
